@@ -197,19 +197,18 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  /* ── 8. 영화 카드 마우스 패럴랙스 효과 ── */
-  const movieCard = document.querySelector('.movie-card');
-  if (movieCard) {
-    movieCard.addEventListener('mousemove', e => {
-      const rect = movieCard.getBoundingClientRect();
-      const cx = rect.left + rect.width / 2;
-      const cy = rect.top + rect.height / 2;
-      const dx = (e.clientX - cx) / (rect.width / 2);
-      const dy = (e.clientY - cy) / (rect.height / 2);
-      movieCard.style.transform = `rotate(${-dx * 6}deg) rotateX(${dy * 4}deg) scale(1.04)`;
+  /* ── 8. 히어로 이미지 마우스 호버 효과 ── */
+  const heroImgWrap = document.querySelector('.hero-img-wrap');
+  if (heroImgWrap) {
+    heroImgWrap.addEventListener('mouseenter', () => {
+      heroImgWrap.style.animationPlayState = 'paused';
+      heroImgWrap.style.transform = 'translateY(-8px) rotate(0deg) scale(1.03)';
+      heroImgWrap.style.transition = 'transform .4s ease';
     });
-    movieCard.addEventListener('mouseleave', () => {
-      movieCard.style.transform = 'rotate(-6deg)';
+    heroImgWrap.addEventListener('mouseleave', () => {
+      heroImgWrap.style.transform = '';
+      heroImgWrap.style.transition = 'transform .4s ease';
+      heroImgWrap.style.animationPlayState = 'running';
     });
   }
 
