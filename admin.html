@@ -1,0 +1,1734 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>무비아이 | 문의 관리자 페이지</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; }
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background: #f4f9f5;
+      color: #1a2e1e;
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    .admin-header {
+      background: linear-gradient(135deg, #0f5c28, #1a8c3c);
+      padding: 0 32px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 12px rgba(0,0,0,.2);
+      position: sticky; top: 0; z-index: 100;
+    }
+    .admin-logo {
+      display: flex; align-items: center; gap: 10px;
+      color: #fff; font-size: 1.25rem; font-weight: 900;
+      letter-spacing: -0.03em;
+      text-decoration: none;
+    }
+    .admin-logo i { color: #f0c040; }
+    .admin-logo span { color: #f0c040; }
+    .header-right { display: flex; align-items: center; gap: 14px; }
+    .header-badge {
+      background: rgba(240,192,64,.25);
+      color: #f0c040;
+      font-size: .78rem;
+      font-weight: 700;
+      padding: 5px 14px;
+      border-radius: 50px;
+      border: 1px solid rgba(240,192,64,.4);
+    }
+    .btn-back {
+      background: rgba(255,255,255,.15);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,.3);
+      padding: 7px 16px;
+      border-radius: 8px;
+      font-size: .85rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex; align-items: center; gap: 6px;
+      transition: background .2s;
+    }
+    .btn-back:hover { background: rgba(255,255,255,.25); }
+
+    /* ── MAIN LAYOUT ── */
+    .admin-main { max-width: 1200px; margin: 0 auto; padding: 32px 24px; }
+
+    /* ── STAT CARDS ── */
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+    .stat-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 22px 24px;
+      box-shadow: 0 2px 12px rgba(26,140,60,.08);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      border-left: 4px solid #1a8c3c;
+      transition: transform .2s, box-shadow .2s;
+    }
+    .stat-card:hover { transform: translateY(-3px); box-shadow: 0 6px 20px rgba(26,140,60,.14); }
+    .stat-card.gold { border-left-color: #f0c040; }
+    .stat-card.blue { border-left-color: #2a6fd6; }
+    .stat-card.red  { border-left-color: #e03030; }
+    .stat-icon {
+      width: 48px; height: 48px;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem;
+      flex-shrink: 0;
+    }
+    .stat-icon.green { background: #e8f5ec; color: #1a8c3c; }
+    .stat-icon.gold  { background: #fdf8e8; color: #d4a017; }
+    .stat-icon.blue  { background: #e8f0fd; color: #2a6fd6; }
+    .stat-icon.red   { background: #fdecea; color: #e03030; }
+    .stat-info { flex: 1; min-width: 0; }
+    .stat-label { font-size: .78rem; color: #5a7060; font-weight: 600; margin-bottom: 3px; }
+    .stat-value { font-size: 1.8rem; font-weight: 900; color: #0f5c28; letter-spacing: -0.04em; line-height: 1; }
+    .stat-card.gold .stat-value { color: #d4a017; }
+    .stat-card.blue .stat-value { color: #2a6fd6; }
+    .stat-card.red  .stat-value { color: #e03030; }
+
+    /* ── TABLE SECTION ── */
+    .table-section {
+      background: #fff;
+      border-radius: 20px;
+      box-shadow: 0 2px 16px rgba(26,140,60,.08);
+      overflow: hidden;
+    }
+    .table-top {
+      padding: 22px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #e8ede8;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .table-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #0f5c28;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .table-title i { color: #1a8c3c; }
+    .table-controls {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .search-wrap {
+      position: relative;
+    }
+    .search-wrap i {
+      position: absolute; left: 12px; top: 50%;
+      transform: translateY(-50%);
+      color: #5a7060; font-size: .9rem;
+    }
+    .search-input {
+      padding: 9px 14px 9px 36px;
+      border: 2px solid #e0ede4;
+      border-radius: 10px;
+      font-size: .88rem;
+      font-family: 'Noto Sans KR', sans-serif;
+      color: #1a2e1e;
+      width: 220px;
+      outline: none;
+      transition: border-color .2s;
+    }
+    .search-input:focus { border-color: #1a8c3c; }
+    .filter-select {
+      padding: 9px 14px;
+      border: 2px solid #e0ede4;
+      border-radius: 10px;
+      font-size: .88rem;
+      font-family: 'Noto Sans KR', sans-serif;
+      color: #1a2e1e;
+      outline: none;
+      cursor: pointer;
+      transition: border-color .2s;
+      background: #fff;
+    }
+    .filter-select:focus { border-color: #1a8c3c; }
+    .btn-refresh {
+      background: #e8f5ec;
+      color: #1a8c3c;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: .88rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+      transition: background .2s;
+      font-family: 'Noto Sans KR', sans-serif;
+    }
+    .btn-refresh:hover { background: #c0e4ca; }
+    .btn-export {
+      background: linear-gradient(135deg, #1a8c3c, #2db558);
+      color: #fff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: .88rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+      transition: opacity .2s;
+      font-family: 'Noto Sans KR', sans-serif;
+    }
+    .btn-export:hover { opacity: .88; }
+
+    /* ── TABLE ── */
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .9rem;
+    }
+    thead tr {
+      background: #f4f9f5;
+      border-bottom: 2px solid #e0ede4;
+    }
+    thead th {
+      padding: 13px 18px;
+      text-align: left;
+      font-size: .78rem;
+      font-weight: 800;
+      color: #5a7060;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    tbody tr {
+      border-bottom: 1px solid #f0f5f1;
+      transition: background .15s;
+    }
+    tbody tr:hover { background: #f8fcf9; }
+    tbody tr:last-child { border-bottom: none; }
+    td {
+      padding: 14px 18px;
+      color: #1a2e1e;
+      vertical-align: middle;
+    }
+    .td-store { font-weight: 700; color: #0f5c28; }
+    .td-phone { font-family: monospace; font-size: .88rem; color: #3a5040; }
+    .td-date { font-size: .82rem; color: #5a7060; white-space: nowrap; }
+
+    /* 상품 배지 */
+    .product-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 12px;
+      border-radius: 50px;
+      font-size: .78rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-discount { background: #e8f5ec; color: #1a8c3c; }
+    .badge-weekday  { background: #e8f0fd; color: #2a6fd6; }
+    .badge-allday   { background: #fdf8e8; color: #d4a017; }
+    .badge-unknown  { background: #f0f0f0; color: #888; }
+
+    /* 수량 배지 */
+    .qty-badge {
+      background: #f4f9f5;
+      color: #0f5c28;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: .85rem;
+    }
+
+    /* 액션 버튼 */
+    .btn-view {
+      background: #e8f5ec; color: #1a8c3c;
+      border: none; padding: 6px 12px;
+      border-radius: 8px; cursor: pointer;
+      font-size: .8rem; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 5px;
+      transition: background .2s;
+      font-family: 'Noto Sans KR', sans-serif;
+    }
+    .btn-view:hover { background: #c0e4ca; }
+    .btn-delete {
+      background: #fdecea; color: #e03030;
+      border: none; padding: 6px 12px;
+      border-radius: 8px; cursor: pointer;
+      font-size: .8rem; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 5px;
+      transition: background .2s;
+      font-family: 'Noto Sans KR', sans-serif;
+    }
+    .btn-delete:hover { background: #f9c9c9; }
+    .action-btns { display: flex; gap: 6px; }
+
+    /* ── EMPTY / LOADING STATE ── */
+    .empty-state {
+      text-align: center;
+      padding: 64px 24px;
+      color: #5a7060;
+    }
+    .empty-state i { font-size: 3rem; color: #c0e4ca; margin-bottom: 16px; }
+    .empty-state p { font-size: 1rem; }
+    .empty-state small { font-size: .85rem; color: #8aaa90; }
+
+    .loading-state {
+      text-align: center;
+      padding: 64px 24px;
+    }
+    .spinner {
+      width: 40px; height: 40px;
+      border: 4px solid #e8f5ec;
+      border-top-color: #1a8c3c;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      margin: 0 auto 16px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── PAGINATION ── */
+    .pagination {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 28px;
+      border-top: 1px solid #e8ede8;
+      flex-wrap: wrap; gap: 12px;
+    }
+    .page-info { font-size: .85rem; color: #5a7060; }
+    .page-info strong { color: #0f5c28; }
+    .page-btns { display: flex; gap: 6px; }
+    .page-btn {
+      width: 36px; height: 36px;
+      border: 2px solid #e0ede4;
+      border-radius: 8px;
+      background: #fff;
+      color: #3a5040;
+      font-size: .85rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all .2s;
+    }
+    .page-btn:hover { border-color: #1a8c3c; color: #1a8c3c; }
+    .page-btn.active { background: #1a8c3c; border-color: #1a8c3c; color: #fff; }
+    .page-btn:disabled { opacity: .4; cursor: default; }
+
+    /* ── DETAIL MODAL ── */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,.55);
+      z-index: 9999;
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity .25s;
+    }
+    .modal-overlay.active { opacity: 1; pointer-events: all; }
+    .modal-box {
+      background: #fff;
+      border-radius: 20px;
+      padding: 36px;
+      max-width: 480px; width: 92%;
+      transform: scale(.93);
+      transition: transform .25s;
+      box-shadow: 0 20px 60px rgba(0,0,0,.2);
+      max-height: 90vh; overflow-y: auto;
+    }
+    .modal-overlay.active .modal-box { transform: scale(1); }
+    .modal-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 2px solid #e8ede8;
+    }
+    .modal-title {
+      font-size: 1.2rem; font-weight: 900; color: #0f5c28;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .modal-title i { color: #1a8c3c; }
+    .btn-modal-close {
+      width: 32px; height: 32px;
+      border-radius: 8px;
+      background: #f4f9f5;
+      border: none; cursor: pointer;
+      color: #5a7060; font-size: 1rem;
+      display: flex; align-items: center; justify-content: center;
+      transition: background .2s;
+    }
+    .btn-modal-close:hover { background: #e0ede4; color: #e03030; }
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .detail-item {
+      background: #f8fcf9;
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .detail-item.full { grid-column: 1 / -1; }
+    .detail-label { font-size: .75rem; font-weight: 700; color: #5a7060; margin-bottom: 4px; text-transform: uppercase; letter-spacing: .04em; }
+    .detail-value { font-size: .95rem; font-weight: 600; color: #0f5c28; }
+    .detail-message {
+      background: #f8fcf9;
+      border-radius: 10px;
+      padding: 14px;
+      font-size: .9rem;
+      color: #3a5040;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      border-left: 3px solid #1a8c3c;
+    }
+    .modal-footer {
+      margin-top: 20px;
+      display: flex; gap: 10px; justify-content: flex-end;
+    }
+    .btn-confirm {
+      background: linear-gradient(135deg, #1a8c3c, #2db558);
+      color: #fff; border: none;
+      padding: 10px 24px; border-radius: 10px;
+      font-size: .9rem; font-weight: 700; cursor: pointer;
+      font-family: 'Noto Sans KR', sans-serif;
+      transition: opacity .2s;
+    }
+    .btn-confirm:hover { opacity: .88; }
+
+    /* ── CONFIRM DELETE MODAL ── */
+    .confirm-modal {
+      background: #fff;
+      border-radius: 20px;
+      padding: 32px 28px;
+      max-width: 360px; width: 92%;
+      text-align: center;
+      transform: scale(.93);
+      transition: transform .25s;
+      box-shadow: 0 20px 60px rgba(0,0,0,.2);
+    }
+    .modal-overlay.active .confirm-modal { transform: scale(1); }
+    .confirm-modal .c-icon { font-size: 2.5rem; color: #e03030; margin-bottom: 12px; }
+    .confirm-modal h3 { font-size: 1.1rem; font-weight: 900; color: #1a2e1e; margin-bottom: 8px; }
+    .confirm-modal p { font-size: .9rem; color: #5a7060; margin-bottom: 22px; line-height: 1.5; }
+    .confirm-btns { display: flex; gap: 10px; }
+    .btn-cancel-del {
+      flex: 1; padding: 11px;
+      border: 2px solid #e0ede4; border-radius: 10px;
+      background: #fff; color: #3a5040;
+      font-size: .9rem; font-weight: 700; cursor: pointer;
+      font-family: 'Noto Sans KR', sans-serif; transition: background .2s;
+    }
+    .btn-cancel-del:hover { background: #f4f4f4; }
+    .btn-do-delete {
+      flex: 1; padding: 11px;
+      border: none; border-radius: 10px;
+      background: #e03030; color: #fff;
+      font-size: .9rem; font-weight: 700; cursor: pointer;
+      font-family: 'Noto Sans KR', sans-serif; transition: opacity .2s;
+    }
+    .btn-do-delete:hover { opacity: .88; }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: #0f5c28; color: #fff;
+      padding: 12px 24px; border-radius: 50px;
+      font-size: .9rem; font-weight: 600;
+      box-shadow: 0 4px 20px rgba(0,0,0,.25);
+      z-index: 99999;
+      opacity: 0; transition: opacity .3s, transform .3s;
+      display: flex; align-items: center; gap: 8px;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.error { background: #c0392b; }
+
+    /* ── TAB ── */
+    .tab-bar {
+      display: flex; gap: 6px;
+      background: #fff;
+      padding: 16px 20px 0;
+      border-radius: 20px 20px 0 0;
+      border-bottom: 2px solid #e8ede8;
+      margin-bottom: 0;
+    }
+    .tab-btn {
+      padding: 10px 20px;
+      border: none; border-radius: 10px 10px 0 0;
+      background: transparent;
+      color: #5a7060; font-size: .9rem; font-weight: 700;
+      cursor: pointer; font-family: 'Noto Sans KR', sans-serif;
+      display: flex; align-items: center; gap: 7px;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+      transition: all .2s;
+    }
+    .tab-btn:hover { color: #1a8c3c; background: #f4f9f5; }
+    .tab-btn.active { color: #1a8c3c; border-bottom-color: #1a8c3c; background: #f4f9f5; }
+    .tab-btn .tab-count {
+      background: #e8f5ec; color: #1a8c3c;
+      font-size: .72rem; font-weight: 800;
+      padding: 2px 8px; border-radius: 50px;
+    }
+    .tab-btn.active .tab-count { background: #1a8c3c; color: #fff; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ── 영업사원 관리 ── */
+    .agent-toolbar {
+      padding: 20px 28px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid #e8ede8; flex-wrap: wrap; gap: 12px;
+    }
+    .agent-toolbar-title { font-size: 1rem; font-weight: 800; color: #0f5c28; display: flex; align-items: center; gap: 8px; }
+    .btn-add-agent {
+      background: linear-gradient(135deg, #1a8c3c, #2db558);
+      color: #fff; border: none; padding: 10px 20px;
+      border-radius: 10px; font-size: .88rem; font-weight: 700;
+      cursor: pointer; font-family: 'Noto Sans KR', sans-serif;
+      display: flex; align-items: center; gap: 7px;
+      transition: opacity .2s;
+    }
+    .btn-add-agent:hover { opacity: .88; }
+    .agents-table-wrap { overflow-x: auto; }
+    .agents-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    .agents-table thead tr { background: #f4f9f5; border-bottom: 2px solid #e0ede4; }
+    .agents-table thead th { padding: 12px 18px; text-align: left; font-size: .75rem; font-weight: 800; color: #5a7060; text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; }
+    .agents-table tbody tr { border-bottom: 1px solid #f0f5f1; transition: background .15s; }
+    .agents-table tbody tr:hover { background: #f8fcf9; }
+    .agents-table td { padding: 14px 18px; vertical-align: middle; }
+    .agent-name-cell { font-weight: 700; color: #0f5c28; }
+    .agent-code-cell { font-family: monospace; font-size: .85rem; color: #3a5040; }
+    .agent-link-cell { font-size: .78rem; }
+    .copy-link-btn {
+      background: #e8f5ec; color: #1a8c3c; border: none;
+      padding: 5px 12px; border-radius: 8px; cursor: pointer;
+      font-size: .78rem; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 5px;
+      transition: background .2s; font-family: 'Noto Sans KR', sans-serif;
+    }
+    .copy-link-btn:hover { background: #c0e4ca; }
+    .status-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 12px; border-radius: 50px;
+      font-size: .76rem; font-weight: 700;
+    }
+    .status-active   { background: #e8f5ec; color: #1a8c3c; }
+    .status-inactive { background: #f0f0f0; color: #888; }
+    .inquiry-count-badge {
+      background: #fdf8e8; color: #d4a017;
+      font-weight: 800; padding: 4px 12px;
+      border-radius: 8px; font-size: .85rem;
+    }
+    .agent-action-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+    .btn-edit-pw {
+      background: #e8f0fd; color: #2a6fd6; border: none;
+      padding: 6px 12px; border-radius: 8px; cursor: pointer;
+      font-size: .78rem; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 5px;
+      transition: background .2s; font-family: 'Noto Sans KR', sans-serif;
+    }
+    .btn-edit-pw:hover { background: #c5d8f9; }
+    .btn-toggle-status {
+      background: #fdf8e8; color: #d4a017; border: none;
+      padding: 6px 12px; border-radius: 8px; cursor: pointer;
+      font-size: .78rem; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 5px;
+      transition: background .2s; font-family: 'Noto Sans KR', sans-serif;
+    }
+    .btn-toggle-status:hover { background: #faeac0; }
+
+    /* ── 에이전트 등록/수정 모달 ── */
+    .agent-modal-box {
+      background: #fff; border-radius: 20px; padding: 36px;
+      max-width: 460px; width: 92%;
+      transform: scale(.93); transition: transform .25s;
+      box-shadow: 0 20px 60px rgba(0,0,0,.2);
+      max-height: 92vh; overflow-y: auto;
+    }
+    .modal-overlay.active .agent-modal-box { transform: scale(1); }
+    .am-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 2px solid #e8ede8; }
+    .am-title { font-size: 1.1rem; font-weight: 900; color: #0f5c28; display: flex; align-items: center; gap: 8px; }
+    .am-field { margin-bottom: 16px; }
+    .am-field label { display: block; font-size: .82rem; font-weight: 700; color: #1a2e1e; margin-bottom: 6px; }
+    .am-field label span { color: #e03030; }
+    .am-field input {
+      width: 100%; padding: 12px 14px;
+      border: 2px solid #e0ede4; border-radius: 10px;
+      font-size: .92rem; font-family: 'Noto Sans KR', sans-serif;
+      color: #1a2e1e; outline: none; transition: border-color .2s;
+    }
+    .am-field input:focus { border-color: #1a8c3c; box-shadow: 0 0 0 3px rgba(26,140,60,.1); }
+    .am-field .field-hint { font-size: .76rem; color: #8aaa90; margin-top: 5px; }
+    .am-link-preview {
+      background: #f4f9f5; border-radius: 10px; padding: 10px 14px;
+      font-size: .8rem; color: #3a5040; margin-top: 8px;
+      word-break: break-all; border-left: 3px solid #1a8c3c;
+    }
+    .am-footer { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+    .btn-am-cancel {
+      padding: 10px 22px; border: 2px solid #e0ede4; border-radius: 10px;
+      background: #fff; color: #3a5040; font-size: .9rem; font-weight: 700;
+      cursor: pointer; font-family: 'Noto Sans KR', sans-serif; transition: background .2s;
+    }
+    .btn-am-cancel:hover { background: #f4f4f4; }
+    .btn-am-save {
+      padding: 10px 24px; border: none; border-radius: 10px;
+      background: linear-gradient(135deg, #1a8c3c, #2db558); color: #fff;
+      font-size: .9rem; font-weight: 700; cursor: pointer;
+      font-family: 'Noto Sans KR', sans-serif; transition: opacity .2s;
+    }
+    .btn-am-save:hover { opacity: .88; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      .stat-row { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .admin-header { padding: 0 16px; }
+      .admin-main { padding: 20px 14px; }
+      .stat-row { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+      .table-top { flex-direction: column; align-items: flex-start; }
+      .search-input { width: 100%; }
+      .stat-value { font-size: 1.4rem; }
+      .header-right { gap: 8px; }
+      .header-badge { display: none; }
+    }
+    @media (max-width: 420px) {
+      .stat-row { grid-template-columns: 1fr 1fr; }
+    }
+
+    /* ── LOGIN SCREEN ── */
+    #loginScreen {
+      position: fixed; inset: 0;
+      background: linear-gradient(135deg, #0f5c28 0%, #1a8c3c 55%, #22a84a 100%);
+      z-index: 99999;
+      display: flex; align-items: center; justify-content: center;
+    }
+    #loginScreen .login-shapes { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+    #loginScreen .ls { position: absolute; border-radius: 50%; background: rgba(255,255,255,.07); }
+    #loginScreen .ls1 { width: 420px; height: 420px; top: -120px; right: -100px; }
+    #loginScreen .ls2 { width: 260px; height: 260px; bottom: -80px; left: -60px; }
+    .login-card {
+      background: #fff;
+      border-radius: 24px;
+      padding: 48px 44px;
+      width: 100%; max-width: 420px;
+      box-shadow: 0 24px 64px rgba(0,0,0,.28);
+      position: relative; z-index: 1;
+      text-align: center;
+    }
+    .login-logo {
+      font-size: 1.6rem; font-weight: 900;
+      color: #0f5c28; letter-spacing: -0.03em;
+      margin-bottom: 6px;
+    }
+    .login-logo span { color: #f0c040; }
+    .login-logo i { color: #1a8c3c; margin-right: 6px; }
+    .login-subtitle {
+      font-size: .88rem; color: #5a7060;
+      margin-bottom: 36px;
+    }
+    .login-field {
+      text-align: left;
+      margin-bottom: 18px;
+    }
+    .login-field label {
+      display: block;
+      font-size: .82rem; font-weight: 700;
+      color: #1a2e1e; margin-bottom: 7px;
+    }
+    .login-field .input-wrap {
+      position: relative;
+    }
+    .login-field .input-wrap i {
+      position: absolute; left: 14px; top: 50%;
+      transform: translateY(-50%);
+      color: #8aaa90; font-size: .95rem;
+    }
+    .login-field input {
+      width: 100%;
+      padding: 13px 44px 13px 42px;
+      border: 2px solid #e0ede4;
+      border-radius: 12px;
+      font-size: .95rem;
+      font-family: 'Noto Sans KR', sans-serif;
+      color: #1a2e1e;
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .login-field input:focus {
+      border-color: #1a8c3c;
+      box-shadow: 0 0 0 3px rgba(26,140,60,.12);
+    }
+    .login-field input.error {
+      border-color: #e03030;
+      box-shadow: 0 0 0 3px rgba(224,48,48,.1);
+    }
+    .toggle-pw {
+      position: absolute; right: 14px; top: 50%;
+      transform: translateY(-50%);
+      background: none; border: none;
+      color: #8aaa90; cursor: pointer;
+      font-size: .95rem; padding: 0;
+      transition: color .2s;
+    }
+    .toggle-pw:hover { color: #1a8c3c; }
+    .login-error {
+      background: #fdecea;
+      color: #c0392b;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: .85rem;
+      font-weight: 600;
+      margin-bottom: 18px;
+      display: none;
+      align-items: center; gap: 8px;
+      text-align: left;
+    }
+    .login-error.show { display: flex; }
+    .btn-login {
+      width: 100%;
+      padding: 15px;
+      background: linear-gradient(135deg, #1a8c3c, #2db558);
+      color: #fff;
+      border: none; border-radius: 14px;
+      font-size: 1rem; font-weight: 800;
+      cursor: pointer;
+      font-family: 'Noto Sans KR', sans-serif;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      transition: opacity .2s, transform .2s;
+      box-shadow: 0 6px 20px rgba(26,140,60,.35);
+    }
+    .btn-login:hover { opacity: .9; transform: translateY(-2px); }
+    .btn-login:active { transform: translateY(0); }
+    .btn-login:disabled { opacity: .6; cursor: default; transform: none; }
+    .login-attempt-info {
+      margin-top: 16px;
+      font-size: .78rem;
+      color: #8aaa90;
+    }
+    .login-attempt-info span { color: #e03030; font-weight: 700; }
+    /* 잠금 상태 */
+    .lockout-box {
+      background: #fdecea;
+      border-radius: 14px;
+      padding: 24px;
+      text-align: center;
+      display: none;
+    }
+    .lockout-box.show { display: block; }
+    .lockout-box i { font-size: 2rem; color: #e03030; margin-bottom: 10px; }
+    .lockout-box p { font-size: .9rem; color: #c0392b; font-weight: 600; }
+    .lockout-box .lockout-timer { font-size: 1.5rem; font-weight: 900; color: #e03030; margin: 8px 0; }
+    @media (max-width: 480px) {
+      .login-card { padding: 36px 24px; margin: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== LOGIN SCREEN ===== -->
+  <div id="loginScreen">
+    <div class="login-shapes">
+      <div class="ls ls1"></div>
+      <div class="ls ls2"></div>
+    </div>
+    <div class="login-card">
+      <div class="login-logo">
+        <i class="fas fa-film"></i>MOVIE<span>i</span>
+      </div>
+      <p class="login-subtitle">관리자 전용 페이지 · 비밀번호를 입력해주세요</p>
+
+      <!-- 잠금 상태 -->
+      <div class="lockout-box" id="lockoutBox">
+        <i class="fas fa-lock"></i>
+        <p>로그인 시도 횟수를 초과했습니다.</p>
+        <div class="lockout-timer" id="lockoutTimer">00:00</div>
+        <p style="font-size:.82rem;color:#888;">잠금 해제 후 다시 시도해주세요.</p>
+      </div>
+
+      <!-- 로그인 폼 -->
+      <div id="loginForm">
+        <div class="login-error" id="loginError">
+          <i class="fas fa-exclamation-circle"></i>
+          <span id="loginErrorMsg">비밀번호가 올바르지 않습니다.</span>
+        </div>
+        <form onsubmit="return false;">
+        <div class="login-field">
+          <label for="adminPw"><i class="fas fa-lock" style="margin-right:5px;color:#1a8c3c"></i>관리자 비밀번호</label>
+          <div class="input-wrap">
+            <i class="fas fa-key"></i>
+            <input type="password" id="adminPw" placeholder="비밀번호 입력" autocomplete="current-password" />
+            <button type="button" class="toggle-pw" id="togglePw" tabindex="-1">
+              <i class="fas fa-eye" id="togglePwIcon"></i>
+            </button>
+          </div>
+        </div>
+        <button class="btn-login" id="btnLogin" type="submit">
+          <i class="fas fa-sign-in-alt"></i> 관리자 로그인
+        </button>
+        </form>
+        <p class="login-attempt-info" id="attemptInfo" style="display:none;">
+          남은 시도 횟수: <span id="remainAttempts">5</span>회
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <header class="admin-header">
+    <a href="index.html" class="admin-logo">
+      <i class="fas fa-film"></i>
+      MOVIE<span>i</span>&nbsp;관리자
+    </a>
+    <div class="header-right">
+      <span class="header-badge"><i class="fas fa-shield-alt"></i> 관리자 전용</span>
+      <button class="btn-back" id="btnLogout" style="cursor:pointer;border:none;">
+        <i class="fas fa-sign-out-alt"></i> 로그아웃
+      </button>
+      <a href="index.html" class="btn-back">
+        <i class="fas fa-arrow-left"></i> 소개 페이지
+      </a>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="admin-main">
+
+    <!-- STAT CARDS -->
+    <div class="stat-row">
+      <div class="stat-card">
+        <div class="stat-icon green"><i class="fas fa-envelope-open-text"></i></div>
+        <div class="stat-info">
+          <p class="stat-label">총 문의 수</p>
+          <p class="stat-value" id="statTotal">-</p>
+        </div>
+      </div>
+      <div class="stat-card gold">
+        <div class="stat-icon gold"><i class="fas fa-calendar-day"></i></div>
+        <div class="stat-info">
+          <p class="stat-label">오늘 문의</p>
+          <p class="stat-value" id="statToday">-</p>
+        </div>
+      </div>
+      <div class="stat-card blue">
+        <div class="stat-icon blue"><i class="fas fa-star"></i></div>
+        <div class="stat-info">
+          <p class="stat-label">추천상품 문의</p>
+          <p class="stat-value" id="statDiscount">-</p>
+        </div>
+      </div>
+      <div class="stat-card red">
+        <div class="stat-icon red"><i class="fas fa-layer-group"></i></div>
+        <div class="stat-info">
+          <p class="stat-label">평균 희망수량</p>
+          <p class="stat-value" id="statAvgQty">-</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABLE SECTION -->
+    <div class="table-section">
+
+      <!-- 탭 바 -->
+      <div class="tab-bar">
+        <button class="tab-btn active" data-tab="inquiries">
+          <i class="fas fa-envelope-open-text"></i> 문의 목록
+          <span class="tab-count" id="tabCountInquiries">0</span>
+        </button>
+        <button class="tab-btn" data-tab="agents">
+          <i class="fas fa-users"></i> 영업사원 관리
+          <span class="tab-count" id="tabCountAgents">0</span>
+        </button>
+      </div>
+
+      <!-- ── 탭 1: 문의 목록 ── -->
+      <div class="tab-panel active" id="tabInquiries">
+      <div class="table-top">
+        <h2 class="table-title">
+          <i class="fas fa-list-ul"></i> 상담 문의 목록
+        </h2>
+        <div class="table-controls">
+          <div class="search-wrap">
+            <i class="fas fa-search"></i>
+            <input type="text" class="search-input" id="searchInput" placeholder="매장명 또는 담당자 검색" />
+          </div>
+          <select class="filter-select" id="productFilter">
+            <option value="">전체 상품</option>
+            <option value="discount">영화할인예매권</option>
+            <option value="1plus1_weekday">1+1 평일권</option>
+            <option value="1plus1_allday">1+1 상시권</option>
+          </select>
+          <button class="btn-refresh" id="btnRefresh">
+            <i class="fas fa-sync-alt"></i> 새로고침
+          </button>
+          <button class="btn-export" id="btnExport">
+            <i class="fas fa-file-csv"></i> CSV 내보내기
+          </button>
+        </div>
+      </div>
+
+      <div class="table-wrap" id="tableWrap">
+        <!-- 로딩 -->
+        <div class="loading-state" id="loadingState">
+          <div class="spinner"></div>
+          <p style="color:#5a7060;font-size:.95rem;">문의 목록을 불러오는 중...</p>
+        </div>
+        <!-- 빈 상태 -->
+        <div class="empty-state" id="emptyState" style="display:none;">
+          <i class="fas fa-inbox"></i>
+          <p>아직 접수된 문의가 없습니다.</p>
+          <small>상담 신청이 들어오면 여기에 표시됩니다.</small>
+        </div>
+        <!-- 테이블 -->
+        <table id="inquiryTable" style="display:none;">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>매장명</th>
+              <th>담당자</th>
+              <th>연락처</th>
+              <th>관심 상품</th>
+              <th>희망 수량</th>
+              <th>접수 일시</th>
+              <th>액션</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+
+      <!-- PAGINATION -->
+      <div class="pagination" id="paginationWrap" style="display:none;">
+        <p class="page-info" id="pageInfo"></p>
+        <div class="page-btns" id="pageBtns"></div>
+      </div>
+      </div><!-- /tab-panel inquiries -->
+
+      <!-- 탭 2: 영업사원 관리 -->
+      <div class="tab-panel" id="tabAgents">
+        <div class="agent-toolbar">
+          <p class="agent-toolbar-title"><i class="fas fa-users"></i> 등록된 영업사원</p>
+          <button class="btn-add-agent" id="btnAddAgent">
+            <i class="fas fa-user-plus"></i> 영업사원 등록
+          </button>
+        </div>
+        <div class="agents-table-wrap">
+          <div class="loading-state" id="agentsLoading">
+            <div class="spinner"></div>
+            <p style="color:#5a7060;font-size:.95rem;">영업사원 목록을 불러오는 중...</p>
+          </div>
+          <div class="empty-state" id="agentsEmpty" style="display:none;">
+            <i class="fas fa-user-slash"></i>
+            <p>등록된 영업사원이 없습니다.</p>
+            <small>'영업사원 등록' 버튼으로 추가해주세요.</small>
+          </div>
+          <table class="agents-table" id="agentsTable" style="display:none;">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>이름</th>
+                <th>코드</th>
+                <th>연락처</th>
+                <th>전용 링크</th>
+                <th>문의 건수</th>
+                <th>상태</th>
+                <th>관리</th>
+              </tr>
+            </thead>
+            <tbody id="agentsTableBody"></tbody>
+          </table>
+        </div>
+      </div><!-- /tab-panel agents -->
+
+    </div><!-- /table-section -->
+
+  </main>
+
+  <!-- 상세 모달 -->
+  <div class="modal-overlay" id="detailModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title"><i class="fas fa-envelope-open"></i> 문의 상세 내용</h3>
+        <button class="btn-modal-close" id="closeDetailModal"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="detail-grid" id="detailGrid"></div>
+      <div id="detailMessageWrap" style="display:none;">
+        <p class="detail-label" style="margin-bottom:8px; font-size:.75rem; font-weight:700; color:#5a7060; text-transform:uppercase; letter-spacing:.04em;">문의 내용</p>
+        <div class="detail-message" id="detailMessage"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-confirm" id="closeDetailBtn">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 삭제 확인 모달 -->
+  <div class="modal-overlay" id="deleteModal">
+    <div class="confirm-modal">
+      <div class="c-icon"><i class="fas fa-trash-alt"></i></div>
+      <h3>문의를 삭제하시겠어요?</h3>
+      <p>삭제된 문의는 복구할 수 없습니다.<br />정말 삭제하시겠습니까?</p>
+      <div class="confirm-btns">
+        <button class="btn-cancel-del" id="cancelDelete">취소</button>
+        <button class="btn-do-delete" id="confirmDelete">삭제하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <!-- 영업사원 등록/수정 모달 -->
+  <div class="modal-overlay" id="agentModal">
+    <div class="agent-modal-box">
+      <div class="am-header">
+        <h3 class="am-title"><i class="fas fa-user-tie"></i> <span id="agentModalTitle">영업사원 등록</span></h3>
+        <button class="btn-modal-close" id="closeAgentModal"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="am-field">
+        <label>이름 <span>*</span></label>
+        <input type="text" id="amName" placeholder="홍길동" />
+      </div>
+      <div class="am-field">
+        <label>코드 (URL용 영문) <span>*</span>
+          <span style="font-weight:400;color:#8aaa90;"> — 영문/숫자만, 공백 없이</span>
+        </label>
+        <input type="text" id="amCode" placeholder="hong" oninput="previewAgentLink()" />
+        <div class="am-link-preview" id="amLinkPreview">링크 미리보기: 코드를 입력하세요</div>
+      </div>
+      <div class="am-field">
+        <label>비밀번호 <span>*</span>
+          <span style="font-weight:400;color:#8aaa90;" id="amPwHint"> — 새 비밀번호 입력</span>
+        </label>
+        <input type="text" id="amPassword" placeholder="예) agent1234!" />
+        <p class="field-hint">영업사원이 본인 관리자 페이지 로그인 시 사용</p>
+      </div>
+      <div class="am-field">
+        <label>연락처</label>
+        <input type="text" id="amPhone" placeholder="010-0000-0000" />
+      </div>
+      <div class="am-field">
+        <label>메모</label>
+        <input type="text" id="amMemo" placeholder="지역, 담당 업종 등 메모" />
+      </div>
+      <input type="hidden" id="amEditId" value="" />
+      <div class="am-footer">
+        <button class="btn-am-cancel" id="cancelAgentModal">취소</button>
+        <button class="btn-am-save" id="saveAgentBtn"><i class="fas fa-save"></i> 저장</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  // ============================================================
+  //  무비아이 관리자 페이지 - 로그인 보안 + 문의 목록 관리
+  // ============================================================
+
+  /* ══════════════════════════════════════════
+     🔐 로그인 보안 설정
+     ⚠️  비밀번호를 변경하려면 아래 ADMIN_PW 값을 수정하세요
+  ══════════════════════════════════════════ */
+  const ADMIN_PW       = 'moviei2025!';  // ← 여기서 비밀번호 변경
+  const MAX_ATTEMPTS   = 5;              // 최대 시도 횟수
+  const LOCKOUT_SEC    = 300;            // 잠금 시간 (초) — 5분
+
+  const SESSION_KEY    = 'moviei_admin_auth';
+  const ATTEMPT_KEY    = 'moviei_admin_attempts';
+  const LOCKOUT_KEY    = 'moviei_admin_lockout';
+
+  /* ── 세션 해시 생성 (단순 난수 기반) ── */
+  function makeToken() {
+    return Math.random().toString(36).slice(2) + Date.now().toString(36);
+  }
+  /* 비밀번호를 그대로 비교하지 않고 간단한 해시로 저장 */
+  function hashPw(pw) {
+    let h = 0;
+    for (let i = 0; i < pw.length; i++) { h = (Math.imul(31, h) + pw.charCodeAt(i)) | 0; }
+    return h.toString(16);
+  }
+  const PW_HASH = hashPw(ADMIN_PW);
+
+  /* ── 로그인 상태 확인 ── */
+  function isLoggedIn() {
+    const s = sessionStorage.getItem(SESSION_KEY);
+    if (!s) return false;
+    try { const o = JSON.parse(s); return o.hash === PW_HASH && o.token; }
+    catch { return false; }
+  }
+
+  /* ── 잠금 상태 확인 ── */
+  function getLockoutRemain() {
+    const ts = localStorage.getItem(LOCKOUT_KEY);
+    if (!ts) return 0;
+    const remain = Math.ceil((parseInt(ts) - Date.now()) / 1000);
+    if (remain <= 0) { localStorage.removeItem(LOCKOUT_KEY); return 0; }
+    return remain;
+  }
+
+  /* ── 시도 횟수 ── */
+  function getAttempts() { return parseInt(localStorage.getItem(ATTEMPT_KEY) || '0'); }
+  function addAttempt()  {
+    const n = getAttempts() + 1;
+    localStorage.setItem(ATTEMPT_KEY, n);
+    if (n >= MAX_ATTEMPTS) {
+      localStorage.setItem(LOCKOUT_KEY, Date.now() + LOCKOUT_SEC * 1000);
+      localStorage.setItem(ATTEMPT_KEY, '0');
+    }
+    return n;
+  }
+  function resetAttempts() { localStorage.removeItem(ATTEMPT_KEY); }
+
+  /* ── 로그아웃 ── */
+  function logout() {
+    sessionStorage.removeItem(SESSION_KEY);
+    location.reload();
+  }
+
+  /* ── 로그인 화면 제어 ── */
+  const loginScreen = document.getElementById('loginScreen');
+  const loginForm   = document.getElementById('loginForm');
+  const lockoutBox  = document.getElementById('lockoutBox');
+  const loginError  = document.getElementById('loginError');
+  const loginErrMsg = document.getElementById('loginErrorMsg');
+  const adminPwInput= document.getElementById('adminPw');
+  const btnLogin    = document.getElementById('btnLogin');
+  const attemptInfo = document.getElementById('attemptInfo');
+  const remainEl    = document.getElementById('remainAttempts');
+  let lockoutInterval = null;
+
+  function showLockout(remain) {
+    loginForm.style.display   = 'none';
+    lockoutBox.classList.add('show');
+    updateLockoutTimer(remain);
+    lockoutInterval = setInterval(() => {
+      const r = getLockoutRemain();
+      if (r <= 0) {
+        clearInterval(lockoutInterval);
+        lockoutBox.classList.remove('show');
+        loginForm.style.display = 'block';
+        loginError.classList.remove('show');
+        attemptInfo.style.display = 'none';
+      } else { updateLockoutTimer(r); }
+    }, 1000);
+  }
+  function updateLockoutTimer(sec) {
+    const m = String(Math.floor(sec / 60)).padStart(2, '0');
+    const s = String(sec % 60).padStart(2, '0');
+    document.getElementById('lockoutTimer').textContent = `${m}:${s}`;
+  }
+
+  function initLoginScreen() {
+    /* 이미 로그인 됐으면 화면 숨기기 */
+    if (isLoggedIn()) { loginScreen.style.display = 'none'; return; }
+
+    /* 잠금 상태 체크 */
+    const remain = getLockoutRemain();
+    if (remain > 0) { showLockout(remain); return; }
+
+    /* 비밀번호 토글 */
+    document.getElementById('togglePw').addEventListener('click', () => {
+      const isHidden = adminPwInput.type === 'password';
+      adminPwInput.type = isHidden ? 'text' : 'password';
+      document.getElementById('togglePwIcon').className = isHidden ? 'fas fa-eye-slash' : 'fas fa-eye';
+    });
+
+    /* 엔터키 로그인 */
+    adminPwInput.addEventListener('keydown', e => { if (e.key === 'Enter') btnLogin.click(); });
+
+    /* 로그인 버튼 */
+    btnLogin.addEventListener('click', () => {
+      const pw = adminPwInput.value;
+      if (!pw) {
+        showLoginError('비밀번호를 입력해주세요.');
+        adminPwInput.focus();
+        return;
+      }
+      /* 잠금 재확인 */
+      const lockRemain = getLockoutRemain();
+      if (lockRemain > 0) { showLockout(lockRemain); return; }
+
+      if (hashPw(pw) === PW_HASH) {
+        /* 로그인 성공 */
+        resetAttempts();
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify({ hash: PW_HASH, token: makeToken() }));
+        btnLogin.innerHTML = '<i class="fas fa-check"></i> 로그인 성공!';
+        btnLogin.style.background = '#1a8c3c';
+        setTimeout(() => { loginScreen.style.display = 'none'; }, 600);
+      } else {
+        /* 로그인 실패 */
+        adminPwInput.value = '';
+        adminPwInput.classList.add('error');
+        setTimeout(() => adminPwInput.classList.remove('error'), 1000);
+        const tried = addAttempt();
+        const newLock = getLockoutRemain();
+        if (newLock > 0) {
+          showLockout(newLock);
+        } else {
+          const left = MAX_ATTEMPTS - tried;
+          if (left <= 2) {
+            attemptInfo.style.display = 'block';
+            remainEl.textContent = left;
+          }
+          showLoginError(`비밀번호가 올바르지 않습니다. (${left}회 남음)`);
+        }
+        adminPwInput.focus();
+      }
+    });
+  }
+
+  function showLoginError(msg) {
+    loginErrMsg.textContent = msg;
+    loginError.classList.add('show');
+  }
+
+  /* ── 로그아웃 버튼 ── */
+  document.getElementById('btnLogout').addEventListener('click', () => {
+    if (confirm('로그아웃 하시겠습니까?')) logout();
+  });
+
+  /* ── 초기 실행 ── */
+  initLoginScreen();
+
+  /* ── 로그인 안 됐으면 데이터 로드 차단 ── */
+  if (!isLoggedIn()) {
+    // 로그인 후 loadData() 가 호출되도록 관리자 본문은 숨김
+    document.querySelector('.admin-header').style.visibility = 'hidden';
+    document.querySelector('.admin-main').style.visibility   = 'hidden';
+  }
+
+  const LIMIT = 10;
+  let currentPage = 1;
+  let totalCount  = 0;
+  let allData     = [];
+  let filteredData = [];
+  let deleteTargetId = null;
+
+  const productLabels = {
+    discount:         { text: '영화할인예매권', cls: 'badge-discount', icon: 'fa-star' },
+    '1plus1_weekday': { text: '1+1 평일권',     cls: 'badge-weekday',  icon: 'fa-sun' },
+    '1plus1_allday':  { text: '1+1 상시권',     cls: 'badge-allday',   icon: 'fa-infinity' },
+  };
+
+  /* ── 데이터 로드 ── */
+  async function loadData() {
+    showLoading();
+    try {
+      // 최대 500건까지 로드
+      const res = await fetch('tables/inquiries?limit=500&sort=created_at');
+      if (!res.ok) throw new Error('API 오류');
+      const json = await res.json();
+      allData = (json.data || []).sort((a, b) => (b.created_at || 0) - (a.created_at || 0));
+      applyFilter();
+      updateStats();
+    } catch (e) {
+      console.error(e);
+      showToast('데이터를 불러오지 못했습니다.', true);
+      showEmpty();
+    }
+  }
+
+  /* ── 필터 적용 ── */
+  function applyFilter() {
+    const q       = document.getElementById('searchInput').value.trim().toLowerCase();
+    const product = document.getElementById('productFilter').value;
+    filteredData  = allData.filter(row => {
+      const matchQ = !q
+        || (row.storeName || '').toLowerCase().includes(q)
+        || (row.ownerName || '').toLowerCase().includes(q);
+      const matchP = !product || row.product === product;
+      return matchQ && matchP;
+    });
+    currentPage = 1;
+    renderTable();
+  }
+
+  /* ── 테이블 렌더 ── */
+  function renderTable() {
+    const tbody = document.getElementById('tableBody');
+    const start = (currentPage - 1) * LIMIT;
+    const page  = filteredData.slice(start, start + LIMIT);
+
+    if (filteredData.length === 0) { showEmpty(); return; }
+
+    document.getElementById('loadingState').style.display = 'none';
+    document.getElementById('emptyState').style.display   = 'none';
+    document.getElementById('inquiryTable').style.display = 'table';
+    document.getElementById('paginationWrap').style.display = 'flex';
+
+    tbody.innerHTML = page.map((row, i) => {
+      const num = start + i + 1;
+      const prod = productLabels[row.product] || { text: row.product || '-', cls: 'badge-unknown', icon: 'fa-question' };
+      const dateStr = row.created_at ? formatDate(row.created_at) : '-';
+      const qty = row.quantity ? row.quantity + '장' : '-';
+      const agentHtml = row.agentName
+        ? `<span class="product-badge badge-discount"><i class="fas fa-user-tie"></i>${esc(row.agentName)}</span>`
+        : `<span style="color:#c0c0c0;font-size:.82rem;">직접 문의</span>`;
+      return `
+        <tr>
+          <td style="color:#8aaa90;font-size:.82rem;">${num}</td>
+          <td class="td-store">${esc(row.storeName || '-')}</td>
+          <td>${esc(row.ownerName || '-')}</td>
+          <td class="td-phone">${esc(row.phone || '-')}</td>
+          <td>${agentHtml}</td>
+          <td><span class="product-badge ${prod.cls}"><i class="fas ${prod.icon}"></i>${prod.text}</span></td>
+          <td><span class="qty-badge">${qty}</span></td>
+          <td class="td-date">${dateStr}</td>
+          <td>
+            <div class="action-btns">
+              <button class="btn-view" onclick="openDetail('${row.id}')">
+                <i class="fas fa-eye"></i> 상세
+              </button>
+              <button class="btn-delete" onclick="askDelete('${row.id}')">
+                <i class="fas fa-trash-alt"></i> 삭제
+              </button>
+            </div>
+          </td>
+        </tr>`;
+    }).join('');
+
+    renderPagination();
+  }
+
+  /* ── 페이지네이션 ── */
+  function renderPagination() {
+    const total = filteredData.length;
+    const pages = Math.ceil(total / LIMIT);
+    const info  = document.getElementById('pageInfo');
+    const btns  = document.getElementById('pageBtns');
+    const start = (currentPage - 1) * LIMIT + 1;
+    const end   = Math.min(currentPage * LIMIT, total);
+    info.innerHTML = `총 <strong>${total}</strong>건 중 <strong>${start}~${end}</strong>번`;
+
+    let html = `<button class="page-btn" ${currentPage===1?'disabled':''} onclick="goPage(${currentPage-1})"><i class="fas fa-chevron-left"></i></button>`;
+    for (let p = 1; p <= pages; p++) {
+      if (pages > 7 && p > 2 && p < pages - 1 && Math.abs(p - currentPage) > 2) {
+        if (p === 3 || p === pages - 2) html += `<button class="page-btn" disabled>…</button>`;
+        continue;
+      }
+      html += `<button class="page-btn ${p===currentPage?'active':''}" onclick="goPage(${p})">${p}</button>`;
+    }
+    html += `<button class="page-btn" ${currentPage===pages?'disabled':''} onclick="goPage(${currentPage+1})"><i class="fas fa-chevron-right"></i></button>`;
+    btns.innerHTML = html;
+  }
+
+  function goPage(p) {
+    currentPage = p;
+    renderTable();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* ── 통계 ── */
+  function updateStats() {
+    const total = allData.length;
+    const today = new Date().toDateString();
+    const todayCnt  = allData.filter(r => r.created_at && new Date(r.created_at).toDateString() === today).length;
+    const discCnt   = allData.filter(r => r.product === 'discount').length;
+    const qtyList   = allData.map(r => parseInt(r.quantity)).filter(n => !isNaN(n));
+    const avgQty    = qtyList.length ? Math.round(qtyList.reduce((a,b)=>a+b,0)/qtyList.length) : 0;
+
+    animCount('statTotal',    total);
+    animCount('statToday',    todayCnt);
+    animCount('statDiscount', discCnt);
+    document.getElementById('statAvgQty').textContent = avgQty ? avgQty + '장' : '-';
+  }
+
+  function animCount(id, target) {
+    const el = document.getElementById(id);
+    let cur = 0;
+    const dur = 800;
+    const start = performance.now();
+    function step(now) {
+      const p = Math.min((now - start) / dur, 1);
+      cur = Math.round(target * (1 - Math.pow(1 - p, 3)));
+      el.textContent = cur;
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  /* ── 상세 모달 ── */
+  function openDetail(id) {
+    const row = allData.find(r => r.id === id);
+    if (!row) return;
+    const prod = productLabels[row.product] || { text: row.product || '-', cls: 'badge-unknown', icon: 'fa-question' };
+    const grid = document.getElementById('detailGrid');
+    grid.innerHTML = `
+      <div class="detail-item">
+        <p class="detail-label">매장명</p>
+        <p class="detail-value">${esc(row.storeName || '-')}</p>
+      </div>
+      <div class="detail-item">
+        <p class="detail-label">담당자명</p>
+        <p class="detail-value">${esc(row.ownerName || '-')}</p>
+      </div>
+      <div class="detail-item">
+        <p class="detail-label">연락처</p>
+        <p class="detail-value" style="font-family:monospace">${esc(row.phone || '-')}</p>
+      </div>
+      <div class="detail-item">
+        <p class="detail-label">희망 수량</p>
+        <p class="detail-value">${row.quantity ? row.quantity + '장' : '-'}</p>
+      </div>
+      <div class="detail-item full">
+        <p class="detail-label">관심 상품</p>
+        <p class="detail-value"><span class="product-badge ${prod.cls}" style="margin-top:4px"><i class="fas ${prod.icon}"></i>${prod.text}</span></p>
+      </div>
+      <div class="detail-item full">
+        <p class="detail-label">접수 일시</p>
+        <p class="detail-value">${row.created_at ? formatDate(row.created_at) : '-'}</p>
+      </div>
+    `;
+    const msgWrap = document.getElementById('detailMessageWrap');
+    const msgEl   = document.getElementById('detailMessage');
+    if (row.message) {
+      msgEl.textContent = row.message;
+      msgWrap.style.display = 'block';
+    } else {
+      msgWrap.style.display = 'none';
+    }
+    openModal('detailModal');
+  }
+
+  /* ── 삭제 ── */
+  function askDelete(id) {
+    deleteTargetId = id;
+    openModal('deleteModal');
+  }
+
+  document.getElementById('confirmDelete').addEventListener('click', async () => {
+    if (!deleteTargetId) return;
+    try {
+      const res = await fetch(`tables/inquiries/${deleteTargetId}`, { method: 'DELETE' });
+      if (res.ok || res.status === 204) {
+        allData = allData.filter(r => r.id !== deleteTargetId);
+        applyFilter();
+        updateStats();
+        closeModal('deleteModal');
+        showToast('문의가 삭제되었습니다.');
+      } else { throw new Error(); }
+    } catch {
+      showToast('삭제에 실패했습니다.', true);
+    }
+    deleteTargetId = null;
+  });
+  document.getElementById('cancelDelete').addEventListener('click', () => closeModal('deleteModal'));
+
+  /* ── CSV 내보내기 ── */
+  document.getElementById('btnExport').addEventListener('click', () => {
+    if (!filteredData.length) { showToast('내보낼 데이터가 없습니다.', true); return; }
+    const headers = ['번호','매장명','담당자','연락처','관심상품','희망수량','접수일시','문의내용'];
+    const rows = filteredData.map((r, i) => [
+      i + 1,
+      r.storeName || '',
+      r.ownerName || '',
+      r.phone || '',
+      (productLabels[r.product] || {}).text || r.product || '',
+      r.quantity ? r.quantity + '장' : '',
+      r.created_at ? formatDate(r.created_at) : '',
+      (r.message || '').replace(/\n/g, ' ')
+    ]);
+    const csv = '\uFEFF' + [headers, ...rows].map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement('a');
+    a.href = url; a.download = `무비아이_문의목록_${formatDateSimple(new Date())}.csv`;
+    a.click(); URL.revokeObjectURL(url);
+    showToast('CSV 파일이 다운로드됩니다!');
+  });
+
+  /* ── 유틸 ── */
+  function showLoading() {
+    document.getElementById('loadingState').style.display = 'block';
+    document.getElementById('emptyState').style.display   = 'none';
+    document.getElementById('inquiryTable').style.display = 'none';
+    document.getElementById('paginationWrap').style.display = 'none';
+  }
+  function showEmpty() {
+    document.getElementById('loadingState').style.display = 'none';
+    document.getElementById('emptyState').style.display   = 'block';
+    document.getElementById('inquiryTable').style.display = 'none';
+    document.getElementById('paginationWrap').style.display = 'none';
+  }
+
+  function formatDate(ts) {
+    const d = new Date(ts);
+    return `${d.getFullYear()}.${pad(d.getMonth()+1)}.${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+  function formatDateSimple(d) {
+    return `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}`;
+  }
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  function openModal(id)  { document.getElementById(id).classList.add('active'); document.body.style.overflow='hidden'; }
+  function closeModal(id) { document.getElementById(id).classList.remove('active'); document.body.style.overflow=''; }
+
+  let toastTimer;
+  function showToast(msg, isError = false) {
+    const t = document.getElementById('toast');
+    t.innerHTML = `<i class="fas fa-${isError?'exclamation-circle':'check-circle'}"></i> ${msg}`;
+    t.className = 'toast show' + (isError ? ' error' : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.classList.remove('show'); }, 3000);
+  }
+
+  /* ── 이벤트 리스너 ── */
+  document.getElementById('btnRefresh').addEventListener('click', loadData);
+  document.getElementById('closeDetailModal').addEventListener('click', () => closeModal('detailModal'));
+  document.getElementById('closeDetailBtn').addEventListener('click', () => closeModal('detailModal'));
+  document.getElementById('detailModal').addEventListener('click', e => { if (e.target.id==='detailModal') closeModal('detailModal'); });
+
+  let searchTimer;
+  document.getElementById('searchInput').addEventListener('input', () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(applyFilter, 300);
+  });
+  document.getElementById('productFilter').addEventListener('change', applyFilter);
+
+  /* ── 초기 로드 (로그인 된 경우에만) ── */
+  if (isLoggedIn()) {
+    document.querySelector('.admin-header').style.visibility = '';
+    document.querySelector('.admin-main').style.visibility   = '';
+    loadData();
+  } else {
+    /* 로그인 성공 후 페이지 새로고침 없이 바로 데이터 표시 */
+    const loginObserver = new MutationObserver(() => {
+      if (loginScreen.style.display === 'none') {
+        document.querySelector('.admin-header').style.visibility = '';
+        document.querySelector('.admin-main').style.visibility   = '';
+        loadData();
+        loginObserver.disconnect();
+      }
+    });
+    loginObserver.observe(loginScreen, { attributes: true, attributeFilter: ['style'] });
+  }
+
+  /* ══════════════════════════════════════════
+     탭 전환
+  ══════════════════════════════════════════ */
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      const target = btn.dataset.tab;
+      document.getElementById('tab' + target.charAt(0).toUpperCase() + target.slice(1)).classList.add('active');
+      if (target === 'agents') loadAgents();
+    });
+  });
+
+  /* ══════════════════════════════════════════
+     영업사원 관리 로직
+  ══════════════════════════════════════════ */
+  let agentsData = [];
+
+  /* 해시 함수 (로그인 보안과 동일) */
+  function hashStr(s) {
+    let h = 0;
+    for (let i = 0; i < s.length; i++) { h = (Math.imul(31, h) + s.charCodeAt(i)) | 0; }
+    return h.toString(16);
+  }
+
+  /* 영업사원 목록 로드 */
+  async function loadAgents() {
+    document.getElementById('agentsLoading').style.display = 'block';
+    document.getElementById('agentsEmpty').style.display   = 'none';
+    document.getElementById('agentsTable').style.display   = 'none';
+    try {
+      const res  = await fetch('tables/agents?limit=200');
+      const json = await res.json();
+      agentsData = (json.data || []).sort((a,b) => (a.created_at||0) - (b.created_at||0));
+      renderAgentsTable();
+      document.getElementById('tabCountAgents').textContent = agentsData.length;
+    } catch(e) {
+      showToast('영업사원 목록 로드 실패', true);
+    }
+  }
+
+  /* 영업사원 테이블 렌더 */
+  function renderAgentsTable() {
+    document.getElementById('agentsLoading').style.display = 'none';
+    if (!agentsData.length) {
+      document.getElementById('agentsEmpty').style.display = 'block';
+      document.getElementById('agentsTable').style.display = 'none';
+      return;
+    }
+    document.getElementById('agentsEmpty').style.display = 'none';
+    document.getElementById('agentsTable').style.display = 'table';
+    const base = location.origin + location.pathname.replace('admin.html', '');
+    document.getElementById('agentsTableBody').innerHTML = agentsData.map((a, i) => {
+      const link     = `${base}index.html?agent=${encodeURIComponent(a.code)}`;
+      const adminLink= `${base}agent-admin.html?agent=${encodeURIComponent(a.code)}`;
+      const cnt      = allData.filter(r => r.agentCode === a.code).length;
+      const isActive = a.active !== false;
+      return `
+        <tr>
+          <td style="color:#8aaa90;font-size:.82rem;">${i+1}</td>
+          <td class="agent-name-cell">${esc(a.name)}</td>
+          <td class="agent-code-cell">${esc(a.code)}</td>
+          <td style="font-size:.85rem;">${esc(a.phone||'-')}</td>
+          <td>
+            <button class="copy-link-btn" onclick="copyText('${link}','소개 링크')">
+              <i class="fas fa-copy"></i> 소개 링크
+            </button>
+            <button class="copy-link-btn" style="margin-left:4px;background:#fdf8e8;color:#d4a017;" onclick="copyText('${adminLink}','어드민 링크')">
+              <i class="fas fa-shield-alt"></i> 어드민 링크
+            </button>
+          </td>
+          <td><span class="inquiry-count-badge">${cnt}건</span></td>
+          <td><span class="status-badge ${isActive?'status-active':'status-inactive'}">
+            <i class="fas fa-circle" style="font-size:.55rem;"></i> ${isActive?'활성':'비활성'}
+          </span></td>
+          <td>
+            <div class="agent-action-btns">
+              <button class="btn-edit-pw" onclick="openEditAgent('${a.id}')">
+                <i class="fas fa-key"></i> 비번 변경
+              </button>
+              <button class="btn-toggle-status" onclick="toggleAgentStatus('${a.id}',${isActive})">
+                <i class="fas fa-${isActive?'ban':'check'}"></i> ${isActive?'비활성화':'활성화'}
+              </button>
+              <button class="btn-delete" onclick="deleteAgent('${a.id}')">
+                <i class="fas fa-trash-alt"></i>
+              </button>
+            </div>
+          </td>
+        </tr>`;
+    }).join('');
+  }
+
+  /* 링크 복사 */
+  function copyText(text, label) {
+    navigator.clipboard.writeText(text).then(() => {
+      showToast(`${label}가 복사되었습니다!`);
+    }).catch(() => {
+      prompt('아래 링크를 복사하세요:', text);
+    });
+  }
+
+  /* 링크 미리보기 */
+  function previewAgentLink() {
+    const code = document.getElementById('amCode').value.trim();
+    const base = location.origin + location.pathname.replace('admin.html','');
+    const prev = document.getElementById('amLinkPreview');
+    prev.textContent = code
+      ? `소개 링크: ${base}index.html?agent=${encodeURIComponent(code)}`
+      : '링크 미리보기: 코드를 입력하세요';
+  }
+
+  /* 영업사원 등록 모달 열기 */
+  document.getElementById('btnAddAgent').addEventListener('click', () => {
+    document.getElementById('agentModalTitle').textContent = '영업사원 등록';
+    document.getElementById('amName').value     = '';
+    document.getElementById('amCode').value     = '';
+    document.getElementById('amPassword').value = '';
+    document.getElementById('amPhone').value    = '';
+    document.getElementById('amMemo').value     = '';
+    document.getElementById('amEditId').value   = '';
+    document.getElementById('amPwHint').textContent = ' — 비밀번호 설정';
+    document.getElementById('amCode').disabled  = false;
+    previewAgentLink();
+    openModal('agentModal');
+  });
+
+  /* 영업사원 수정 모달 열기 (비번 변경) */
+  function openEditAgent(id) {
+    const a = agentsData.find(x => x.id === id);
+    if (!a) return;
+    document.getElementById('agentModalTitle').textContent = '비밀번호 변경';
+    document.getElementById('amName').value     = a.name;
+    document.getElementById('amCode').value     = a.code;
+    document.getElementById('amCode').disabled  = true;
+    document.getElementById('amPassword').value = '';
+    document.getElementById('amPhone').value    = a.phone || '';
+    document.getElementById('amMemo').value     = a.memo  || '';
+    document.getElementById('amEditId').value   = id;
+    document.getElementById('amPwHint').textContent = ' — 변경할 비밀번호 입력 (공백이면 유지)';
+    previewAgentLink();
+    openModal('agentModal');
+  }
+
+  /* 저장 */
+  document.getElementById('saveAgentBtn').addEventListener('click', async () => {
+    const name  = document.getElementById('amName').value.trim();
+    const code  = document.getElementById('amCode').value.trim().replace(/\s+/g,'');
+    const pw    = document.getElementById('amPassword').value.trim();
+    const phone = document.getElementById('amPhone').value.trim();
+    const memo  = document.getElementById('amMemo').value.trim();
+    const editId= document.getElementById('amEditId').value;
+
+    if (!name)  { showToast('이름을 입력해주세요.', true); return; }
+    if (!code)  { showToast('코드를 입력해주세요.', true); return; }
+    if (!editId && !pw) { showToast('비밀번호를 입력해주세요.', true); return; }
+
+    const body = { name, code, phone, memo, active: true };
+    if (pw) body.password_hash = hashStr(pw);
+
+    try {
+      let res;
+      if (editId) {
+        res = await fetch(`tables/agents/${editId}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+      } else {
+        res = await fetch('tables/agents', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+      }
+      if (!res.ok) throw new Error();
+      closeModal('agentModal');
+      await loadAgents();
+      showToast(editId ? '정보가 업데이트되었습니다!' : '영업사원이 등록되었습니다!');
+    } catch {
+      showToast('저장에 실패했습니다.', true);
+    }
+  });
+
+  /* 상태 토글 */
+  async function toggleAgentStatus(id, currentActive) {
+    try {
+      await fetch(`tables/agents/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ active: !currentActive })
+      });
+      await loadAgents();
+      showToast(currentActive ? '비활성화 되었습니다.' : '활성화 되었습니다.');
+    } catch { showToast('변경 실패', true); }
+  }
+
+  /* 영업사원 삭제 */
+  async function deleteAgent(id) {
+    if (!confirm('이 영업사원을 삭제하시겠습니까?\n해당 사원의 문의 기록은 유지됩니다.')) return;
+    try {
+      await fetch(`tables/agents/${id}`, { method: 'DELETE' });
+      await loadAgents();
+      showToast('삭제되었습니다.');
+    } catch { showToast('삭제 실패', true); }
+  }
+
+  /* 모달 닫기 */
+  document.getElementById('closeAgentModal').addEventListener('click', () => closeModal('agentModal'));
+  document.getElementById('cancelAgentModal').addEventListener('click', () => closeModal('agentModal'));
+  document.getElementById('agentModal').addEventListener('click', e => {
+    if (e.target.id === 'agentModal') closeModal('agentModal');
+  });
+
+  </script>
+</body>
+</html>
